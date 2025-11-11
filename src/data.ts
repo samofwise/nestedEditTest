@@ -19,7 +19,8 @@ export const signupForm: SignupForm = {
         {
           id: 'hero-section',
           type: 'section',
-          className: 'min-h-screen bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 py-20 px-6',
+          className: 'min-h-screen py-20 px-6',
+          backgroundColor: '#9333ea',
           columns: [
             [
               {

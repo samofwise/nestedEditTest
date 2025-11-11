@@ -3,6 +3,7 @@ import { Divider } from '../../models/contentModels/Divider';
 
 const DividerComponent = ({ model }: Props) => {
   const orientation = model.orientation || 'horizontal';
+  console.log('Divider is re-rendering');
 
   if (orientation === 'horizontal') {
     return <hr className={clsx('w-full border-t', model.className)} />;

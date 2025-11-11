@@ -1,27 +1,112 @@
 import { Section } from '../../models/Section';
 import { BaseModel } from '../../models/BaseModel';
-import { Fragment } from 'react';
+import { Fragment, memo, useState, useRef } from 'react';
 import clsx from 'clsx';
+import SectionEditorPane from './SectionEditorPane';
+import { useFormStore } from '../../store/formStore';
 
 const SectionComponent = ({ model, renderChild }: Props) => {
-  console.log('SectionComponent rendering model', model);
+  const gridCols = getGridCols(model.columns.length);
+  const backgroundColor = model.backgroundColor;
+
   return (
-    <article className={clsx(model.className)}>
+    <article
+      className={clsx('grid gap-6', gridCols, model.className)}
+      style={backgroundColor ? { backgroundColor } : undefined}
+    >
       {model.columns.map((column, columnIndex) => (
         <section key={columnIndex}>
-          {column.map((child, index) => {
-            console.log('SectionComponent rendering child', child);
-            return (
-              <Fragment key={child.id || index}>{renderChild(child)}</Fragment>
-            );
-          })}
+          {column.map((child, index) => (
+            <Fragment key={child.id || index}>{renderChild(child)}</Fragment>
+          ))}
         </section>
       ))}
     </article>
   );
 };
 
-export default SectionComponent;
+const EditableSectionComponent = ({ model, renderChild }: Props) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+
+  const handleFocus = () => {
+    setIsEditing(true);
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    const relatedTarget = e.relatedTarget as Node | null;
+    if (
+      paneRef.current &&
+      relatedTarget &&
+      (paneRef.current.contains(relatedTarget) ||
+        paneRef.current === relatedTarget)
+    ) {
+      return;
+    }
+    setIsEditing(false);
+  };
+
+  return (
+    <>
+      <article
+        ref={sectionRef}
+        tabIndex={0}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        className="relative group cursor-pointer hover:bg-blue-50/30 hover:outline-2 hover:outline-blue-300 hover:outline-dashed focus:bg-blue-50/50 focus:outline-2 focus:outline-blue-500 focus:outline-solid"
+      >
+        <SectionComponent model={model} renderChild={renderChild} />
+      </article>
+      {isEditing && (
+        <SectionEditorPane
+          ref={paneRef}
+          sectionId={model.id}
+          onClose={() => {
+            setIsEditing(false);
+            sectionRef.current?.blur();
+          }}
+        />
+      )}
+    </>
+  );
+};
+
+// Memoize to prevent unnecessary re-renders
+const MemoizedSectionComponent = memo(SectionComponent, (prev, next) => {
+  // Only re-render if the section model actually changed
+  return (
+    prev.model.id === next.model.id &&
+    prev.model.className === next.model.className &&
+    JSON.stringify(prev.model.columns) === JSON.stringify(next.model.columns)
+  );
+});
+
+const MemoizedEditableSectionComponent = memo(
+  EditableSectionComponent,
+  (prev, next) => {
+    return (
+      prev.model.id === next.model.id &&
+      prev.model.className === next.model.className &&
+      prev.model.backgroundColor === next.model.backgroundColor &&
+      JSON.stringify(prev.model.columns) === JSON.stringify(next.model.columns)
+    );
+  }
+);
+
+export default MemoizedSectionComponent;
+export { MemoizedEditableSectionComponent as EditableSectionComponent };
+
+const getGridCols = (columnCount: number): string => {
+  const gridColsMap: Record<number, string> = {
+    1: 'grid-cols-1',
+    2: 'grid-cols-1 md:grid-cols-2',
+    3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+    4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+  };
+
+  return gridColsMap[columnCount] || `grid-cols-${columnCount}`;
+};
 
 interface Props {
   model: Section;

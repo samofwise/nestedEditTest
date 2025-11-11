@@ -22,7 +22,6 @@ type ValidatedModel =
  * Validates and converts a BaseModel to the correct typed model based on its type field
  */
 export function validateModel(model: BaseModel): ValidatedModel {
-  console.log('validating model from validateModel', model);
   const { type } = model;
 
   try {
@@ -30,10 +29,7 @@ export function validateModel(model: BaseModel): ValidatedModel {
       case 'section':
         return sectionSchema.parse(model) as Section;
       case 'heading':
-        console.log('validating heading', model);
-        const validatedModel = headingSchema.parse(model);
-        console.log('validated heading after parse', validatedModel);
-        return validatedModel;
+        return headingSchema.parse(model) as Heading;
       case 'paragraph':
         return paragraphSchema.parse(model) as Paragraph;
       case 'image':

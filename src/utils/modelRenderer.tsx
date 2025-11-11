@@ -6,20 +6,17 @@ import { Link } from '../models/contentModels/Link';
 import { Divider } from '../models/contentModels/Divider';
 import { Form } from '../models/contentModels/Form';
 import { Section } from '../models/Section';
-import HeadingComponent, {
-  EditableHeadingComponent,
-} from '../components/atoms/Heading';
-import ParagraphComponent, {
-  EditableParagraphComponent,
-} from '../components/atoms/Paragraph';
+import { EditableHeadingComponent } from '../components/atoms/Heading';
+import { EditableParagraphComponent } from '../components/atoms/Paragraph';
 import ImageComponent from '../components/atoms/Image';
 import ButtonComponent from '../components/atoms/Button';
 import LinkComponent from '../components/atoms/Link';
 import DividerComponent from '../components/atoms/Divider';
 import FormComponent from '../components/atoms/Form';
-import SectionComponent from '../components/organisms/Section';
+import { EditableSectionComponent } from '../components/organisms/Section';
 import { BaseModel } from '../models/BaseModel';
 import { validateModel } from './modelValidator';
+import { useFormStore } from '../store/formStore';
 
 type ValidatedModel =
   | Heading
@@ -31,9 +28,20 @@ type ValidatedModel =
   | Form
   | Section;
 
+// Wrapper component that only subscribes to its specific element
+// This is the key: using a selector means only this component re-renders
+// when THIS specific element changes
+const RenderComponentWrapper = ({ model }: { model: BaseModel }) => {
+  // Zustand selector: only re-renders when THIS element changes
+  const latestModel =
+    useFormStore((state) => state.getElementById(model.id)) || model;
+
+  const validatedModel = validateModel(latestModel);
+  return <>{getComponentFromValidatedModel(validatedModel)}</>;
+};
+
 const renderComponent = (model: BaseModel): React.ReactNode => {
-  const validatedModel = validateModel(model);
-  return getComponentFromValidatedModel(validatedModel);
+  return <RenderComponentWrapper key={model.id} model={model} />;
 };
 
 const getComponentFromValidatedModel = (
@@ -55,7 +63,9 @@ const getComponentFromValidatedModel = (
     case 'form':
       return <FormComponent model={model} />;
     case 'section':
-      return <SectionComponent model={model} renderChild={renderComponent} />;
+      return (
+        <EditableSectionComponent model={model} renderChild={renderComponent} />
+      );
     default:
       return null;
   }
