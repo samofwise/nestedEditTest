@@ -68,23 +68,10 @@ const EditableHeadingComponent = ({ model }: Props) => {
   );
 };
 
-// Memoize to prevent unnecessary re-renders
-const MemoizedEditableHeadingComponent = memo(
-  EditableHeadingComponent,
-  (prev, next) => {
-    return (
-      prev.model.id === next.model.id &&
-      prev.model.text === next.model.text &&
-      prev.model.level === next.model.level &&
-      prev.model.className === next.model.className
-    );
-  }
-);
-
 export default HeadingComponent;
 
 interface Props {
   model: Heading;
 }
 
-export { MemoizedEditableHeadingComponent as EditableHeadingComponent };
+export { EditableHeadingComponent };
