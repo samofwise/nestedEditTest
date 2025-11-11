@@ -82,20 +82,20 @@ const MemoizedSectionComponent = memo(SectionComponent, (prev, next) => {
   );
 });
 
-const MemoizedEditableSectionComponent = memo(
-  EditableSectionComponent,
-  (prev, next) => {
-    return (
-      prev.model.id === next.model.id &&
-      prev.model.className === next.model.className &&
-      prev.model.backgroundColor === next.model.backgroundColor &&
-      JSON.stringify(prev.model.columns) === JSON.stringify(next.model.columns)
-    );
-  }
-);
+// const MemoizedEditableSectionComponent = memo(
+//   EditableSectionComponent,
+//   (prev, next) => {
+//     return (
+//       prev.model.id === next.model.id &&
+//       prev.model.className === next.model.className &&
+//       prev.model.backgroundColor === next.model.backgroundColor &&
+//       JSON.stringify(prev.model.columns) === JSON.stringify(next.model.columns)
+//     );
+//   }
+// );
 
 export default MemoizedSectionComponent;
-export { MemoizedEditableSectionComponent as EditableSectionComponent };
+export { EditableSectionComponent };
 
 const getGridCols = (columnCount: number): string => {
   const gridColsMap: Record<number, string> = {
