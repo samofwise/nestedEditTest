@@ -1,13 +1,19 @@
 import clsx from 'clsx';
 import { Paragraph } from '../../models/contentModels/Paragraph';
 import { useEffect, useState, useRef } from 'react';
-import { useFormStore } from '../../store/formStore';
+import { useFormStore, selectElementById } from '../../store/formStore';
+import { compareWithIds } from '../../utils/memoUtils';
+import { memo } from 'react';
 
 const ParagraphComponent = ({ model }: Props) => {
   return <p className={clsx(model.className)}>{model.text}</p>;
 };
 
-const EditableParagraphComponent = ({ model }: Props) => {
+const EditableParagraphComponent = memo(({ id }: { id: string }) => {
+  // Use selector to only subscribe to this specific element
+  const model = useFormStore(selectElementById<Paragraph>(id));
+  if (!model) return null;
+
   const updateById = useFormStore((state) => state.updateById);
   const [text, setText] = useState(model.text);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -62,7 +68,7 @@ const EditableParagraphComponent = ({ model }: Props) => {
       />
     </p>
   );
-};
+}, compareWithIds);
 
 export default ParagraphComponent;
 

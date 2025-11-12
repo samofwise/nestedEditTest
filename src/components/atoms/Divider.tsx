@@ -1,7 +1,13 @@
 import clsx from 'clsx';
 import { Divider } from '../../models/contentModels/Divider';
+import { useFormStore, selectElementById } from '../../store/formStore';
+import { compareWithIds } from '../../utils/memoUtils';
+import { memo } from 'react';
 
-const DividerComponent = ({ model }: Props) => {
+const DividerComponent = memo(({ id }: { id: string }) => {
+  const model = useFormStore(selectElementById<Divider>(id));
+  if (!model) return null;
+
   const orientation = model.orientation || 'horizontal';
   console.log('Divider is re-rendering');
 
@@ -16,7 +22,7 @@ const DividerComponent = ({ model }: Props) => {
       aria-orientation="vertical"
     />
   );
-};
+}, compareWithIds);
 
 export default DividerComponent;
 

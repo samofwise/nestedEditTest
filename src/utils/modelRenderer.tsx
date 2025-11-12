@@ -31,41 +31,33 @@ type ValidatedModel =
 // Wrapper component that only subscribes to its specific element
 // This is the key: using a selector means only this component re-renders
 // when THIS specific element changes
-const RenderComponentWrapper = ({ model }: { model: BaseModel }) => {
-  // Zustand selector: only re-renders when THIS element changes
-  const latestModel =
-    useFormStore((state) => state.getElementById(model.id)) || model;
+// const RenderComponentWrapper = ({ model }: { model: BaseModel }) => {
+//   // Zustand selector: only re-renders when THIS element changes
+//   const latestModel =
+//     useFormStore((state) => state.getElementById(model.id)) || model;
 
-  const validatedModel = validateModel(latestModel);
-  return <>{getComponentFromValidatedModel(validatedModel)}</>;
-};
+//   const validatedModel = validateModel(latestModel);
+//   return <>{getComponentFromValidatedModel(validatedModel)}</>;
+// };
 
-const renderComponent = (model: BaseModel): React.ReactNode => {
-  return <RenderComponentWrapper key={model.id} model={model} />;
-};
-
-const getComponentFromValidatedModel = (
-  model: ValidatedModel
-): React.ReactNode => {
-  switch (model.type) {
+const renderComponent = (id: string, type: string): React.ReactNode => {
+  switch (type) {
     case 'heading':
-      return <EditableHeadingComponent model={model} />;
+      return <EditableHeadingComponent id={id} />;
     case 'paragraph':
-      return <EditableParagraphComponent model={model} />;
+      return <EditableParagraphComponent id={id} />;
     case 'image':
-      return <ImageComponent model={model} />;
+      return <ImageComponent id={id} />;
     case 'button':
-      return <ButtonComponent model={model} />;
+      return <ButtonComponent id={id} />;
     case 'link':
-      return <LinkComponent model={model} />;
+      return <LinkComponent id={id} />;
     case 'divider':
-      return <DividerComponent model={model} />;
+      return <DividerComponent id={id} />;
     case 'form':
-      return <FormComponent model={model} />;
+      return <FormComponent id={id} />;
     case 'section':
-      return (
-        <EditableSectionComponent model={model} renderChild={renderComponent} />
-      );
+      return <EditableSectionComponent id={id} renderChild={renderComponent} />;
     default:
       return null;
   }

@@ -1,7 +1,13 @@
 import clsx from 'clsx';
 import { Image } from '../../models/contentModels/Image';
+import { useFormStore, selectElementById } from '../../store/formStore';
+import { compareWithIds } from '../../utils/memoUtils';
+import { memo } from 'react';
 
-const ImageComponent = ({ model }: Props) => {
+const ImageComponent = memo(({ id }: { id: string }) => {
+  const model = useFormStore(selectElementById<Image>(id));
+
+  if (!model) return null;
   return (
     <img
       src={model.src}
@@ -11,7 +17,7 @@ const ImageComponent = ({ model }: Props) => {
       height={model.height}
     />
   );
-};
+}, compareWithIds);
 
 export default ImageComponent;
 

@@ -12,7 +12,7 @@ const PageEditor = () => {
   return (
     <article>
       {page.children.map((child) => (
-        <Fragment key={child.id}>{renderComponent(child)}</Fragment>
+        <Fragment key={child.id}>{renderComponent(child.id, child.type)}</Fragment>
       ))}
     </article>
   );

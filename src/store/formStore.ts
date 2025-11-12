@@ -7,7 +7,7 @@ interface FormStore {
   page: Page;
   setPage: (page: Page) => void;
   updateById: (id: string, updates: Partial<Record<string, any>>) => void;
-  getElementById: (id: string) => BaseModel | null;
+  getElementById: <T extends BaseModel>(id: string) => T | null;
 }
 
 export const useFormStore = create<FormStore>((set, get) => ({
@@ -28,10 +28,72 @@ export const useFormStore = create<FormStore>((set, get) => ({
     );
   },
 
-  getElementById: (id: string) => {
-    return findById(get().page, id);
+  getElementById: <T extends BaseModel>(id: string) => {
+    return findById(get().page, id) as T | null;
   },
 }));
+
+/**
+ * Creates a selector that extracts an element by ID from the store
+ * This allows Zustand to track which part of the state each component depends on
+ */
+export const selectElementById = <T extends BaseModel>(id: string) => {
+  return (state: FormStore): T | null => {
+    return findById(state.page, id) as T | null;
+  };
+};
+
+/**
+ * Selector for page children array (for PageEditor)
+ * Only rerenders when children array reference changes, not when child content changes
+ */
+export const selectPageChildren = (state: FormStore) => {
+  return state.page.children || [];
+};
+
+/**
+ * Selector for page children IDs and types only (for PageEditor)
+ * Returns a stable string representation that only changes when structure changes
+ * This prevents rerenders when child content changes - only rerenders when children are added/removed/reordered
+ */
+export const selectPageChildrenMetadataString = (state: FormStore) => {
+  const children = state.page.children || [];
+  return JSON.stringify(children.map((child) => ({ id: child.id, type: child.type })));
+};
+
+/**
+ * Selector for section columns structure (for SectionComponent)
+ * Returns a stable string representation that only changes when column structure changes
+ * This prevents rerenders when child content changes - only rerenders when children are added/removed/reordered between columns
+ */
+export const selectSectionColumnsMetadataString = (sectionId: string) => {
+  return (state: FormStore): string => {
+    const section = findById(state.page, sectionId) as any;
+    if (!section || !section.columns) return '[]';
+    // Create metadata: array of columns, each column is array of {id, type}
+    const metadata = section.columns.map((column: any[]) =>
+      column.map((child: any) => ({ id: child.id, type: child.type }))
+    );
+    return JSON.stringify(metadata);
+  };
+};
+
+/**
+ * Selector for section styling properties only (for SectionComponent)
+ * Returns a stable string representation that only changes when style properties change
+ * This prevents rerenders when child content changes
+ */
+export const selectSectionStyleString = (sectionId: string) => {
+  return (state: FormStore): string => {
+    const section = findById(state.page, sectionId) as any;
+    if (!section) return JSON.stringify({ className: undefined, backgroundColor: undefined, columnCount: 0 });
+    return JSON.stringify({
+      className: section.className,
+      backgroundColor: section.backgroundColor,
+      columnCount: section.columns?.length || 0,
+    });
+  };
+};
 
 /**
  * Recursively finds an element by ID within a page's children

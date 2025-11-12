@@ -1,7 +1,9 @@
-import { useState, useRef, useEffect, memo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import { Heading } from '../../models/contentModels/Heading';
-import { useFormStore } from '../../store/formStore';
+import { useFormStore, selectElementById } from '../../store/formStore';
+import { compareWithIds } from '../../utils/memoUtils';
+import { memo } from 'react';
 
 const HeadingComponent = ({ model }: Props) => {
   const Tag = `h${model.level}` as keyof JSX.IntrinsicElements;
@@ -9,8 +11,13 @@ const HeadingComponent = ({ model }: Props) => {
   return <Tag className={clsx(model.className)}>{model.text}</Tag>;
 };
 
-const EditableHeadingComponent = ({ model }: Props) => {
-  // Zustand selector: get stable update function (won't cause re-renders)
+const EditableHeadingComponent = memo(({ id }: { id: string }) => {
+  // Use selector to only subscribe to this specific element
+  // Zustand will only rerender when this element's reference changes
+  const model = useFormStore(selectElementById<Heading>(id));
+  if (!model) return null;
+
+  // Get stable update function (won't cause re-renders)
   const updateById = useFormStore((state) => state.updateById);
   const [editText, setEditText] = useState(model.text);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -66,7 +73,7 @@ const EditableHeadingComponent = ({ model }: Props) => {
       />
     </Tag>
   );
-};
+}, compareWithIds);
 
 export default HeadingComponent;
 
